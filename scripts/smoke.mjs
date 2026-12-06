@@ -62,14 +62,18 @@ check((await page.getByText(/Oft gekauft \(/).count()) === 0, 'Nichts automatisc
 await page.getByRole('button', { name: 'Brot in «Oft gekauft» merken' }).click()
 await page.waitForTimeout(200)
 check(await page.getByText(/Oft gekauft \(1\)/).isVisible(), 'Brot per Stern gemerkt')
-await page.getByRole('button', { name: /Brot – als erledigt/ }).click()
-await page.getByRole('button', { name: /Rahm – als erledigt/ }).click()
+await page.getByRole('button', { name: /Brot – abhaken/ }).click()
+await page.getByRole('button', { name: /Rahm – abhaken/ }).click()
 await page.waitForTimeout(200)
-check(await page.getByText(/Erledigt \(2\)/).isVisible(), 'Erledigt-Abschnitt')
-// Oft gekauft: Brot ist erledigt → wieder hinzufügbar
+check((await page.locator('li').filter({ hasText: /^(Brot|Rahm)/ }).count()) === 0, 'Abgehakt = direkt gelöscht')
+check((await page.getByText(/Erledigt \(/).count()) === 0, 'Kein Erledigt-Bereich')
+await page.getByRole('button', { name: 'Rückgängig' }).click()
+await page.waitForTimeout(200)
+check((await page.locator('li').filter({ hasText: /^Rahm/ }).count()) === 1, 'Rückgängig stellt Artikel wieder her')
+// Oft gekauft: Brot gemerkt → wieder hinzufügbar
 await page.getByRole('button', { name: 'Brot hinzufügen' }).click()
 await page.waitForTimeout(200)
-check(await page.getByText(/Erledigt \(1\)/).isVisible(), 'Aus «Oft gekauft» wieder aktiviert')
+check((await page.locator('li').filter({ hasText: /^Brot/ }).count()) === 1, 'Aus «Oft gekauft» wieder hinzugefügt')
 await shot('01-einkauf')
 
 // ---------- Quittungen & Abos ----------

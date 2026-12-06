@@ -62,6 +62,12 @@ export function ShoppingTab() {
     feedback(r)
   }
 
+  async function checkOff(item: ShoppingItem) {
+    if (item.done) return toggleItem(item)
+    const removed = await deleteItem(item.id)
+    if (removed) toast.show({ message: `«${removed.name}» erledigt`, onAction: () => void restoreItems([removed]) })
+  }
+
   async function remove(item: ShoppingItem) {
     const removed = await deleteItem(item.id)
     if (removed)
@@ -153,7 +159,7 @@ export function ShoppingTab() {
       {active.length > 0 && (
         <ul className="mt-2 flex flex-col gap-2">
           {active.map((item) => (
-            <ItemRow key={item.id} item={item} starred={freqKeys.has(item.key)} onStar={() => toggleStar(item)} onToggle={() => toggleItem(item)} onDelete={() => remove(item)} />
+            <ItemRow key={item.id} item={item} starred={freqKeys.has(item.key)} onStar={() => toggleStar(item)} onToggle={() => checkOff(item)} onDelete={() => remove(item)} />
           ))}
         </ul>
       )}
@@ -296,7 +302,7 @@ function ItemRow({ item, starred, onStar, onToggle, onDelete }: { item: Shopping
         <button
           onClick={() => !suppressClick.current && onToggle()}
           className="flex min-w-0 flex-1 items-center gap-3 rounded-l-2xl py-3 pl-4 text-left active:bg-white/5"
-          aria-label={`${item.name}${item.menge ? `, ${item.menge}` : ''} – ${done ? 'wieder aktiv setzen' : 'als erledigt markieren'}`}
+          aria-label={`${item.name}${item.menge ? `, ${item.menge}` : ''} – ${done ? 'wieder aktiv setzen' : 'abhaken und entfernen'}`}
         >
           {done ? <CircleCheck className="size-7 flex-none text-accent/70" /> : <Circle className="size-7 flex-none text-muted" />}
           <span className={`min-w-0 flex-1 text-[17px] leading-snug break-words ${done ? 'text-muted line-through' : ''}`}>{item.name}</span>

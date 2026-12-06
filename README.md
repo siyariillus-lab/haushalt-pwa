@@ -12,10 +12,9 @@ Läuft komplett offline, braucht keinen Server, kein Login und sendet keine Date
 ### Einkauf
 - Artikel eingeben, **Enter** oder «Hinzufügen». Mengen werden automatisch erkannt:
   `2 Milch`, `Milch 2`, `500g Mehl`, `1,5 l Milch`, `Eier x6`, `6x Eier`, `2 Packungen Spaghetti` …
-- Antippen = erledigt (wandert nach unten, durchgestrichen). Nochmals antippen = wieder aktiv.
+- Antippen = abgehakt und direkt gelöscht (kurz «Rückgängig» möglich).
 - Einzelne Artikel per **Wischen** (links/rechts) oder **✕** löschen – mit «Rückgängig».
 - Doppelte offene Artikel werden **zusammengeführt** (Gross-/Kleinschreibung egal, Mengen werden addiert).
-- «Erledigte löschen» mit «Rückgängig».
 - **Oft gekauft**: nur Artikel, die du mit dem Stern ☆ merkst (nichts wird automatisch gespeichert); gemerkte Artikel werden gezählt und sortiert nach Häufigkeit, dann zuletzt verwendet. Ein Tipp fügt ihn hinzu,
   ✓ = schon auf der Liste, ✕ = Eintrag entfernen. Beim Tippen erscheinen passende Vorschläge unter dem Eingabefeld.
 
