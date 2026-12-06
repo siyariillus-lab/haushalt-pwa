@@ -16,7 +16,7 @@ Läuft komplett offline, braucht keinen Server, kein Login und sendet keine Date
 - Einzelne Artikel per **Wischen** (links/rechts) oder **✕** löschen – mit «Rückgängig».
 - Doppelte offene Artikel werden **zusammengeführt** (Gross-/Kleinschreibung egal, Mengen werden addiert).
 - «Erledigte löschen» mit «Rückgängig».
-- **Oft gekauft**: jeder Artikel wird gezählt; sortiert nach Häufigkeit, dann zuletzt verwendet. Ein Tipp fügt ihn hinzu,
+- **Oft gekauft**: nur Artikel, die du mit dem Stern ☆ merkst (nichts wird automatisch gespeichert); gemerkte Artikel werden gezählt und sortiert nach Häufigkeit, dann zuletzt verwendet. Ein Tipp fügt ihn hinzu,
   ✓ = schon auf der Liste, ✕ = Eintrag entfernen. Beim Tippen erscheinen passende Vorschläge unter dem Eingabefeld.
 
 ### Quittungen & Abos

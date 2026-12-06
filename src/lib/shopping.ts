@@ -4,10 +4,25 @@ import { uid } from './id'
 
 export type AddResult = { status: 'added' | 'merged' | 'reopened' | 'empty'; name: string }
 
+/** Zählt nur Artikel, die bereits manuell in «Oft gekauft» gemerkt wurden. */
 async function recordFrequent(d: HaushaltDB, key: string, name: string, now: number) {
   const f = await d.frequentItems.get(key)
   if (f) await d.frequentItems.update(key, { name, count: f.count + 1, lastUsed: now })
-  else await d.frequentItems.add({ key, name, count: 1, lastUsed: now })
+}
+
+/** Merkt einen Artikel manuell in «Oft gekauft» bzw. entfernt ihn wieder. Gibt true zurück, wenn er jetzt gemerkt ist. */
+export async function toggleFrequent(name: string, d: HaushaltDB = defaultDb): Promise<boolean> {
+  name = name.replace(/\s+/g, ' ').trim()
+  const key = normalizeKey(name)
+  if (!key) return false
+  return d.transaction('rw', d.frequentItems, async () => {
+    if (await d.frequentItems.get(key)) {
+      await d.frequentItems.delete(key)
+      return false
+    }
+    await d.frequentItems.add({ key, name, count: 1, lastUsed: Date.now() })
+    return true
+  })
 }
 
 /** Fügt einen Artikel hinzu (Eingabe wird nach Menge geparst). Duplikate werden zusammengeführt. */

@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Check, ChevronDown, Circle, CircleCheck, Plus, ShoppingBasket, Trash2, X } from 'lucide-react'
+import { Check, ChevronDown, Circle, CircleCheck, Plus, ShoppingBasket, Star, Trash2, X } from 'lucide-react'
 import { db, type FrequentItem, type ShoppingItem } from '../lib/db'
-import { addParsed, addShoppingItem, clearDone, deleteItem, restoreItems, toggleItem, type AddResult } from '../lib/shopping'
+import { addParsed, addShoppingItem, clearDone, deleteItem, restoreItems, toggleFrequent, toggleItem, type AddResult } from '../lib/shopping'
 import { normalizeKey, parseQuantity } from '../lib/quantity'
 import { Section, inputCls, useToast } from '../components/ui'
 
@@ -19,6 +19,7 @@ export function ShoppingTab() {
 
   const active = useMemo(() => (items ?? []).filter((i) => i.done === 0).sort((a, b) => b.createdAt - a.createdAt), [items])
   const done = useMemo(() => (items ?? []).filter((i) => i.done === 1).sort((a, b) => (b.doneAt ?? 0) - (a.doneAt ?? 0)), [items])
+  const freqKeys = useMemo(() => new Set((frequent ?? []).map((f) => f.key)), [frequent])
   const activeKeys = useMemo(() => new Set(active.map((i) => i.key)), [active])
   const freqSorted = useMemo(
     () => [...(frequent ?? [])].sort((a, b) => b.count - a.count || b.lastUsed - a.lastUsed),
@@ -81,6 +82,11 @@ export function ShoppingTab() {
     toast.show({ message: `«${f.name}» aus «Oft gekauft» entfernt`, onAction: () => void db.frequentItems.put(f) })
   }
 
+  async function toggleStar(item: ShoppingItem) {
+    const saved = await toggleFrequent(item.name)
+    toast.show({ message: saved ? `«${item.name}» in «Oft gekauft» gemerkt` : `«${item.name}» aus «Oft gekauft» entfernt` })
+  }
+
   const toggleFreq = () => {
     setFreqOpen((o) => {
       localStorage.setItem('freqOpen', o ? '0' : '1')
@@ -139,13 +145,15 @@ export function ShoppingTab() {
             Die Einkaufsliste ist leer.
             <br />
             Tippe oben einen Artikel ein oder wähle unten aus «Oft gekauft».
+            <br />
+            Mit dem Stern ☆ merkst du einen Artikel in «Oft gekauft».
           </p>
         </div>
       )}
       {active.length > 0 && (
         <ul className="mt-2 flex flex-col gap-2">
           {active.map((item) => (
-            <ItemRow key={item.id} item={item} onToggle={() => toggleItem(item)} onDelete={() => remove(item)} />
+            <ItemRow key={item.id} item={item} starred={freqKeys.has(item.key)} onStar={() => toggleStar(item)} onToggle={() => toggleItem(item)} onDelete={() => remove(item)} />
           ))}
         </ul>
       )}
@@ -219,7 +227,7 @@ export function ShoppingTab() {
         >
           <ul className="flex flex-col gap-2">
             {done.map((item) => (
-              <ItemRow key={item.id} item={item} onToggle={() => toggleItem(item)} onDelete={() => remove(item)} />
+              <ItemRow key={item.id} item={item} starred={freqKeys.has(item.key)} onStar={() => toggleStar(item)} onToggle={() => toggleItem(item)} onDelete={() => remove(item)} />
             ))}
           </ul>
         </Section>
@@ -228,7 +236,7 @@ export function ShoppingTab() {
   )
 }
 
-function ItemRow({ item, onToggle, onDelete }: { item: ShoppingItem; onToggle: () => void; onDelete: () => void }) {
+function ItemRow({ item, starred, onStar, onToggle, onDelete }: { item: ShoppingItem; starred: boolean; onStar: () => void; onToggle: () => void; onDelete: () => void }) {
   const [dx, setDx] = useState(0)
   const start = useRef<{ x: number; y: number; id: number; swiping: boolean; w: number } | null>(null)
   const suppressClick = useRef(false)
@@ -295,6 +303,14 @@ function ItemRow({ item, onToggle, onDelete }: { item: ShoppingItem; onToggle: (
           {item.menge && (
             <span className={`flex-none rounded-lg px-2 py-0.5 text-sm font-medium ${done ? 'text-muted' : 'bg-surface-2 text-accent'}`}>{item.menge}</span>
           )}
+        </button>
+        <button
+          aria-label={starred ? `${item.name} aus «Oft gekauft» entfernen` : `${item.name} in «Oft gekauft» merken`}
+          aria-pressed={starred}
+          onClick={() => !suppressClick.current && onStar()}
+          className={`grid w-12 flex-none place-items-center active:bg-white/10 ${starred ? 'text-amber-300' : 'text-muted'}`}
+        >
+          <Star className="size-5" fill={starred ? 'currentColor' : 'none'} />
         </button>
         <button
           aria-label={`${item.name} löschen`}

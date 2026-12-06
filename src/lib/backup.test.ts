@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import { createDB, type HaushaltDB } from './db'
 import { BackupError, backupFilename, collectBackup, deserializeBackup, restoreBackup, serializeBackup } from './backup'
-import { addShoppingItem } from './shopping'
+import { addShoppingItem, toggleFrequent } from './shopping'
 
 let n = 0
 const dbs: HaushaltDB[] = []
@@ -78,15 +78,29 @@ describe('Backup', () => {
 })
 
 describe('Einkaufsliste', () => {
+  it('Hinzufügen merkt nichts automatisch in Oft gekauft', async () => {
+    const d = freshDB()
+    await addShoppingItem('2 Milch', d)
+    expect(await d.frequentItems.count()).toBe(0)
+  })
+  it('manuell gemerkt: an/aus und Zählung', async () => {
+    const d = freshDB()
+    expect(await toggleFrequent('Brot', d)).toBe(true)
+    await addShoppingItem('brot', d)
+    expect(await d.frequentItems.get('brot')).toMatchObject({ count: 2, name: 'brot' })
+    expect(await toggleFrequent('Brot', d)).toBe(false)
+    expect(await d.frequentItems.count()).toBe(0)
+  })
   it('Duplikate werden zusammengeführt, Oft gekauft gezählt', async () => {
     const d = freshDB()
+    await toggleFrequent('Milch', d)
     expect((await addShoppingItem('2 Milch', d)).status).toBe('added')
     expect((await addShoppingItem('milch 3', d)).status).toBe('merged')
     const items = await d.shoppingItems.toArray()
     expect(items).toHaveLength(1)
     expect(items[0]).toMatchObject({ name: 'Milch', menge: '5' })
     const f = await d.frequentItems.get('milch')
-    expect(f).toMatchObject({ count: 2, name: 'milch' })
+    expect(f).toMatchObject({ count: 3, name: 'milch' })
   })
   it('erledigter Artikel wird wieder geöffnet statt dupliziert', async () => {
     const d = freshDB()
