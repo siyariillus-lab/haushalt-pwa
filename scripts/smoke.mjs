@@ -1,0 +1,169 @@
+// Smoke-Test + Screenshots (390x844). Voraussetzung: `npm run preview` läuft.
+// Aufruf: PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright node scripts/smoke.mjs http://127.0.0.1:4317/haushalt-pwa/
+import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+const url = process.argv[2] ?? 'http://127.0.0.1:4173/'
+const outDir = fileURLToPath(new URL('../docs/screenshots/', import.meta.url))
+const iconPath = fileURLToPath(new URL('../public/pwa-512x512.png', import.meta.url))
+mkdirSync(outDir, { recursive: true })
+
+const iso = (d) => d.toISOString().slice(0, 10)
+const addDays = (n) => {
+  const d = new Date()
+  d.setHours(12)
+  d.setDate(d.getDate() + n)
+  return iso(d)
+}
+
+const browser = await chromium.launch()
+const ctx = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+  locale: 'de-CH',
+  colorScheme: 'dark',
+})
+const page = await ctx.newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`))
+
+const shot = async (name) => {
+  await page.waitForTimeout(350)
+  await page.locator('[role=status]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {})
+  await page.screenshot({ path: `${outDir}${name}.png` })
+  console.log('screenshot', name)
+}
+const check = (cond, msg) => {
+  if (!cond) throw new Error(`FEHLER: ${msg}`)
+  console.log('ok  ', msg)
+}
+
+await page.goto(url, { waitUntil: 'networkidle' })
+
+// ---------- Einkauf ----------
+const input = page.getByPlaceholder('z.B. 2 Milch')
+for (const t of ['2 Milch', '500g Mehl', 'Eier x6', 'Brot', 'Äpfel', 'Zahnpasta', 'Rahm']) {
+  await input.fill(t)
+  await input.press('Enter')
+}
+await input.fill('milch 1')
+await page.getByRole('button', { name: 'Hinzufügen' }).click()
+await page.waitForTimeout(200)
+const milch = page.locator('li').filter({ hasText: /milch/i })
+check((await milch.count()) === 1, 'Duplikat zusammengeführt')
+const milchText = (await milch.textContent() ?? '').replace(/\s+/g, ' ').trim()
+console.log('     Milch-Zeile:', JSON.stringify(milchText))
+check(milchText === 'Milch3' || milchText === 'Milch 3', 'Menge addiert (2 + 1 = 3), Name bleibt «Milch»')
+await page.getByRole('button', { name: /Brot – als erledigt/ }).click()
+await page.getByRole('button', { name: /Rahm – als erledigt/ }).click()
+await page.waitForTimeout(200)
+check(await page.getByText(/Erledigt \(2\)/).isVisible(), 'Erledigt-Abschnitt')
+// Oft gekauft: Brot ist erledigt → wieder hinzufügbar
+await page.getByRole('button', { name: 'Brot hinzufügen' }).click()
+await page.waitForTimeout(200)
+check(await page.getByText(/Erledigt \(1\)/).isVisible(), 'Aus «Oft gekauft» wieder aktiviert')
+await shot('01-einkauf')
+
+// ---------- Quittungen & Abos ----------
+await page.getByRole('button', { name: 'Quittungen & Abos' }).click()
+await shot('02-belege-leer')
+
+async function addEntry({ titel, typ, betrag, start, ende, notizen, photo }) {
+  await page.getByRole('button', { name: 'Neuer Eintrag' }).click()
+  await page.getByLabel('Titel *').fill(titel)
+  await page.getByRole('radio', { name: typ }).click()
+  await page.getByLabel('Betrag (CHF)').fill(betrag)
+  const dates = page.locator('input[type=date]')
+  await dates.nth(0).fill(start)
+  if (ende) await dates.nth(1).fill(ende)
+  if (notizen) await page.getByLabel('Notizen').fill(notizen)
+  if (photo) {
+    await page.locator('input[type=file][multiple]').setInputFiles(photo)
+    await page.getByRole('button', { name: 'Speichern' }).waitFor()
+    await page.waitForTimeout(500)
+  }
+  if (photo) await shot('04-formular')
+  await page.getByRole('button', { name: 'Speichern' }).click()
+  await page.waitForTimeout(300)
+}
+
+await addEntry({ titel: 'Netflix', typ: 'Abo/Vertrag', betrag: '17,90', start: '2026-01-10', ende: addDays(5), notizen: 'Monatlich, Kündigungsfrist 1 Monat' })
+await addEntry({ titel: 'Velo-Service', typ: 'Quittung', betrag: '120.-', start: addDays(-40), ende: addDays(-4) })
+await addEntry({ titel: 'Waschmaschine V-Zug', typ: 'Garantie', betrag: "1'899.00", start: '2025-03-01', ende: '2027-03-01', notizen: 'Fust Zürich, SN 12345', photo: iconPath })
+await addEntry({ titel: 'Migros Wocheneinkauf', typ: 'Quittung', betrag: '84.35', start: addDays(-1) })
+
+check(await page.getByText(/1 Frist läuft in den nächsten 14 Tagen ab/).isVisible(), 'Warnbanner 14 Tage')
+check(await page.getByText(/1 Frist ist abgelaufen/).isVisible(), 'Warnbanner überfällig')
+check((await page.getByText(/CHF\s1.899\.00/).count()) === 1, 'Betrag formatiert (CHF 1’899.00)')
+const titles = await page.locator('ul li button span.truncate.font-semibold').allTextContents()
+check(titles.join('|') === 'Velo-Service|Netflix|Waschmaschine V-Zug|Migros Wocheneinkauf', `Sortierung: ${titles.join(' | ')}`)
+await shot('03-belege')
+
+await page.getByText(/1 Frist läuft/).click()
+await page.waitForTimeout(200)
+check((await page.locator('ul li').count()) === 1, 'Banner filtert auf fällige Einträge')
+await page.getByRole('button', { name: /Fällig \(14 Tage\)/ }).click()
+
+await page.getByPlaceholder('Suchen in Titel und Notizen').fill('fust')
+await page.waitForTimeout(200)
+check((await page.locator('ul li').count()) === 1, 'Suche in Notizen')
+await page.getByRole('button', { name: 'Suche löschen' }).click()
+
+// Detail + Fotoviewer
+await page.getByText('Waschmaschine V-Zug').first().click()
+await shot('05-detail')
+await page.getByRole('button', { name: 'Foto vergrössern' }).click()
+await shot('06-fotoviewer')
+await page.goBack() // Android-Zurück schliesst Viewer
+await page.waitForTimeout(300)
+check((await page.getByRole('dialog', { name: 'Foto' }).count()) === 0, 'Zurück schliesst Fotoviewer')
+await page.goBack()
+await page.waitForTimeout(300)
+check((await page.getByRole('dialog').count()) === 0, 'Zurück schliesst Detail')
+
+// ---------- Einstellungen ----------
+await page.getByRole('button', { name: 'Einstellungen' }).click()
+await page.waitForTimeout(500)
+await shot('07-einstellungen')
+const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Backup herunterladen/ }).click()])
+check(/^haushalt-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(download.suggestedFilename()), `Backup-Download ${download.suggestedFilename()}`)
+const zipPath = await download.path()
+
+// Alles löschen, dann wiederherstellen
+await page.getByRole('button', { name: 'Alle Daten löschen' }).click()
+await page.getByRole('button', { name: 'Weiter' }).click()
+await page.getByRole('button', { name: 'Endgültig löschen' }).click()
+await page.waitForTimeout(400)
+check(await page.getByText('0 Artikel · 0 Einträge · 0 Fotos').isVisible(), 'Alle Daten gelöscht')
+await page.locator('input[type=file][accept*=zip]').setInputFiles(zipPath)
+await page.getByRole('button', { name: 'Ersetzen' }).click()
+await page.waitForTimeout(800)
+check(await page.getByText(/7 Artikel · 4 Einträge · 1 Fotos/).isVisible(), 'Backup wiederhergestellt')
+await page.getByRole('button', { name: 'Schliessen' }).click()
+await page.waitForTimeout(300)
+check((await page.locator('ul li').count()) === 4, 'Einträge nach Restore sichtbar')
+
+// Service Worker aktiv?
+const sw = await page.evaluate(async () => {
+  const r = await navigator.serviceWorker.getRegistration()
+  return r?.active?.state ?? 'keiner'
+})
+check(sw === 'activated', `Service Worker: ${sw}`)
+
+// Offline-Test: Seite neu laden ohne Netz
+await ctx.setOffline(true)
+await page.reload({ waitUntil: 'domcontentloaded' })
+await page.waitForTimeout(800)
+check(await page.getByText('Waschmaschine V-Zug').isVisible(), 'Offline-Reload funktioniert (Precache)')
+await ctx.setOffline(false)
+
+await browser.close()
+if (errors.length) {
+  console.error('Browser-Fehler:\n' + errors.join('\n'))
+  process.exit(1)
+}
+console.log('Smoke-Test bestanden')
