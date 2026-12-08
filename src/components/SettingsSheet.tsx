@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Database, Download, HardDrive, Info, Loader2, RefreshCw, Share2, ShieldAlert, Upload } from 'lucide-react'
+import { Database, Download, HardDrive, Info, Loader2, RefreshCw, ScanText, Share2, ShieldAlert, Upload } from 'lucide-react'
 import { db } from '../lib/db'
 import { Sheet, useConfirm, useToast } from './ui'
+import { getAutoOcr, setAutoOcr } from '../lib/ocrSettings'
 
 // JSZip wird erst bei Bedarf geladen (kleineres Start-Bundle; offline trotzdem im Precache)
 const loadBackup = () => import('../lib/backup')
@@ -22,6 +23,7 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
   const [storage, setStorage] = useState<StorageInfo>({})
   const [counts, setCounts] = useState<{ items: number; entries: number; photos: number } | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [autoOcr, setAutoOcrState] = useState(getAutoOcr)
 
   async function refresh() {
     const s: StorageInfo = {}
@@ -179,6 +181,29 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose: () =>
               e.target.value = ''
             }}
           />
+        </Group>
+
+        <Group title="Texterkennung" icon={<ScanText className="size-5" />}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={autoOcr}
+            onClick={() => {
+              setAutoOcr(!autoOcr)
+              setAutoOcrState(!autoOcr)
+            }}
+            className="flex min-h-12 items-center justify-between gap-4 text-left text-[15px]"
+          >
+            <span>Automatische Texterkennung</span>
+            <span className={`relative h-7 w-12 flex-none rounded-full transition-colors ${autoOcr ? 'bg-accent' : 'bg-line'}`}>
+              <span className={`absolute top-0.5 size-6 rounded-full bg-white shadow transition-[left] ${autoOcr ? 'left-[22px]' : 'left-0.5'}`} />
+            </span>
+          </button>
+          <p className="text-xs leading-relaxed text-muted">
+            Liest Händler, Betrag und Datum aus dem Foto und füllt leere Felder aus – direkt auf dem Gerät, nichts wird hochgeladen.
+            Beim ersten Mal werden einmalig ca. 6 MB Sprachdaten von dieser App-Adresse geladen, danach funktioniert es offline.
+            {!autoOcr && ' Ausgeschaltet: im Formular erscheint stattdessen der Knopf «Text erkennen».'}
+          </p>
         </Group>
 
         <Group title="Speicher" icon={<HardDrive className="size-5" />}>

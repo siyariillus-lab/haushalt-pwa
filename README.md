@@ -3,9 +3,9 @@
 Mobile-first Progressive Web App (PWA) für Android – **Einkaufsliste** sowie **Quittungen, Garantien & Abos** an einem Ort.
 Läuft komplett offline, braucht keinen Server, kein Login und sendet keine Daten irgendwohin. Alles bleibt auf dem Gerät (IndexedDB).
 
-| Einkauf | Quittungen & Abos | Detail | Einstellungen |
-| --- | --- | --- | --- |
-| ![](docs/screenshots/01-einkauf.png) | ![](docs/screenshots/03-belege.png) | ![](docs/screenshots/05-detail.png) | ![](docs/screenshots/07-einstellungen.png) |
+| Einkauf | Quittungen & Abos | Detail | Texterkennung | Einstellungen |
+| --- | --- | --- | --- | --- |
+| ![](docs/screenshots/01-einkauf.png) | ![](docs/screenshots/03-belege.png) | ![](docs/screenshots/05-detail.png) | ![](docs/screenshots/08-ocr.png) | ![](docs/screenshots/07-einstellungen.png) |
 
 ## Features
 
@@ -22,24 +22,51 @@ Läuft komplett offline, braucht keinen Server, kein Login und sendet keine Date
 - Typ **Quittung**, **Garantie** oder **Abo/Vertrag**, Betrag in CHF (Komma oder Punkt, auch `12.-` oder `1'234.50`),
   Kauf-/Startdatum, Ablauf-/Kündigungsdatum, Notizen, beliebig viele **Fotos** (Kamera oder Galerie).
 - Fotos werden vor dem Speichern verkleinert (max. 1200 px breit, JPEG 75 %, EXIF-Drehung wird berücksichtigt).
-- Suche in Titel und Notizen, Filter (Alle / Abos / Garantien / Quittungen).
+- Suche in Titel, Notizen und erkanntem Belegtext, Filter (Alle / Abos / Garantien / Quittungen).
 - Sortierung: kürzlich abgelaufene Fristen → bevorstehende Fristen → neueste Einträge.
 - **Warnbanner**: gelb für Fristen in den nächsten 14 Tagen (inkl. heute), rot für in den letzten 30 Tagen abgelaufene.
   Antippen filtert die Liste. Zusätzlich Badge in der unteren Navigation.
 - Detailansicht mit Vollbild-Fotoviewer (Pinch-Zoom, Verschieben, Doppeltippen).
 - Die Android-Zurück-Geste schliesst offene Ansichten statt die App zu verlassen.
 
+### Texterkennung (OCR) – Formular füllt sich aus dem Foto
+- Nach dem Foto (Kamera oder Galerie) startet automatisch «Text wird erkannt…» mit Fortschrittsbalken und «Abbrechen».
+- Erkannt werden **Händler/Firma** (Migros, Coop, Denner, Digitec, Swisscom, … – auch mit OCR-Fehlern wie «MIGR0S»,
+  sonst die erste sinnvolle Kopfzeile), **Betrag** (bevorzugt TOTAL/Summe/Zu bezahlen/Montant, ignoriert MWST, Rabatt, Rückgeld,
+  «Gegeben»; versteht `1'234.50`, `12,50`, `12.-`, `Fr. 12.50`), **Kaufdatum** (`08.12.2026`, `8.12.26`, `2026-12-08`, `12. Dez 2026` …),
+  **Typ** (Garantie / Abo/Vertrag / Quittung anhand von Stichwörtern) und **Ablaufdatum** («Garantie bis …», «kündbar bis …»
+  oder z.B. «2 Jahre Garantie» ab Kaufdatum).
+- Es werden **nur leere Felder** ausgefüllt – was du schon eingegeben hast, bleibt. Ausgefüllte Felder sind grün umrandet
+  und mit «erkannt» markiert: bitte kurz prüfen.
+- «Text erneut erkennen» und ein aufklappbarer Bereich «Erkannter Text» (Rohtext zum Kopieren). Der Rohtext wird mit dem
+  Eintrag gespeichert (Feld `ocrText`, auch im Backup) und von der Suche gefunden.
+- Einstellung «Automatische Texterkennung» (Standard: an). Aus = im Formular erscheint der Knopf «Text erkennen».
+- Läuft **komplett auf dem Gerät** (Tesseract.js, WebAssembly, Sprachen Deutsch + Englisch). Es wird nichts hochgeladen,
+  es gibt keine Anfragen an fremde Server/CDNs: Worker, WASM-Core und Sprachdaten liegen unter `<App-Adresse>/ocr/`.
+
+**Grenzen**
+- Die Genauigkeit hängt stark vom Foto ab: gerade, scharf, gut beleuchtet, ganzer Beleg im Bild. Zerknitterte Thermopapier-Belege,
+  Schatten oder Handschrift führen zu Fehlern – die Felder sind deshalb immer nur ein Vorschlag.
+- Beim **ersten** Mal werden einmalig ca. **6 MB** geladen (WASM-Core ~1.5 MB + Sprachdaten deu/eng ~4.3 MB, gzip) – dafür
+  braucht es **einmal Internet**. Danach liegen die Dateien im Offline-Cache des Service Workers und die Erkennung funktioniert offline.
+  Diese Dateien werden bewusst *nicht* bei der Installation geladen, damit die App klein bleibt.
+- Dauer: auf einem aktuellen Handy einige Sekunden pro Foto (im Test auf einem Raspberry Pi 4: ~6–8 s). Der Erkennungs-Worker wird nach
+  60 s ohne Nutzung beendet, um Speicher zu sparen.
+- Französische/italienische Belege funktionieren für Beträge und Daten meist (TOTAL, Montant, TVA …), Wörter werden aber nur
+  mit deutschem/englischem Wörterbuch erkannt.
+
 ### Einstellungen (Zahnrad oben rechts)
 - **Backup exportieren (ZIP)**: `haushalt-backup-JJJJ-MM-TT.zip` mit `data.json` + `images/<id>.jpg`.
   «Backup herunterladen» oder «Backup teilen» (z.B. direkt in Google Drive speichern).
 - **Backup wiederherstellen**: ZIP wählen → wird geprüft → nach Bestätigung werden **alle** Daten ersetzt (eine Transaktion).
+- Automatische Texterkennung an/aus.
 - Speicherverbrauch, dauerhafter Speicher (`navigator.storage.persist()`), App-Version, Build-Zeit, Commit.
 - «Alle Daten löschen» (mit doppelter Bestätigung).
 
 ## Technik
 
 React 19 + Vite + TypeScript · Tailwind CSS v4 · Dexie (IndexedDB) · JSZip · vite-plugin-pwa (Workbox, `generateSW`) ·
-lucide-react · react-zoom-pan-pinch. Keine externen Schriften oder Requests zur Laufzeit.
+lucide-react · react-zoom-pan-pinch · Tesseract.js 7 (OCR, nur bei Bedarf geladen). Keine externen Schriften oder Requests zur Laufzeit.
 
 ```
 src/
@@ -53,8 +80,14 @@ src/
   lib/dates.ts            Fristen, 14-Tage-Logik, Sortierung
   lib/backup.ts           ZIP-Export/-Import
   lib/image.ts            Foto-Komprimierung
+  lib/receipt.ts          Beleg-Parser (Händler, Betrag, Daten, Typ) – reine Funktion, getestet
+  lib/ocr.ts              Tesseract-Worker, Bild-Vorverarbeitung (eigener Chunk, lazy)
+  lib/ocrSettings.ts      OCR-Pfade + Einstellung «Automatische Texterkennung»
   lib/pwa.ts              Service-Worker-Registrierung + Update-Checks
 scripts/gen-icons.mjs     erzeugt alle Icons aus SVG (npm run icons)
+scripts/ocr-assets.mjs    kopiert Tesseract-Worker + WASM-Core nach public/ocr/ (läuft automatisch vor dev/build)
+scripts/gen-ocr-samples.mjs  erzeugt synthetische Beleg-Fotos (scripts/fixtures/) für den OCR-Smoke-Test
+public/ocr/lang/          Sprachdaten deu/eng (tessdata 4.0.0_best_int, gzip, im Repo; Quelle @tesseract.js-data/*@1.0.0)
 scripts/smoke.mjs         Browser-Smoke-Test mit Screenshots (Playwright)
 ```
 
@@ -69,7 +102,14 @@ npm test             # Unit-Tests (Vitest)
 npm run build        # Produktions-Build nach dist/
 npm run preview      # Build lokal ansehen (http://localhost:4173)
 npm run icons        # Icons neu erzeugen (nach Änderung am SVG in scripts/gen-icons.mjs)
+npm run ocr-assets   # OCR-Dateien nach public/ocr/ kopieren (passiert vor dev/build automatisch)
 ```
+
+**OCR-Dateien:** `public/ocr/tesseract-<version>/` (Worker + 3 LSTM-Core-Varianten: Basis/SIMD/Relaxed-SIMD, der Worker
+wählt passend zum Gerät) wird aus `node_modules` erzeugt und ist in `.gitignore`. Die Sprachdaten unter
+`public/ocr/lang/4.0.0_best_int/` sind eingecheckt (~4.3 MB) und werden beim Build per SHA-256 geprüft.
+Die Pfade sind versioniert, damit nach einem Tesseract-Update keine alten Dateien aus dem Cache kommen.
+Im Service Worker: `globIgnores: ['ocr/**']` (kein Precache) + `runtimeCaching` CacheFirst `ocr-assets` für `/ocr/`.
 
 Fürs Testen auf dem Handy im selben WLAN: `npm run build && npm run preview -- --host`.
 Hinweis: Service Worker und Kamera funktionieren nur über **HTTPS** oder `localhost` – für den echten Test also GitHub Pages verwenden.
@@ -112,7 +152,7 @@ Eine `404.html` ist nicht nötig: Die App hat nur eine Seite (Tabs ohne Router).
 
 ## Wie das Auto-Update funktioniert
 
-- Der Service Worker speichert alle Dateien der App (Precache) – daher läuft sie offline.
+- Der Service Worker speichert alle Dateien der App (Precache) – daher läuft sie offline (Ausnahme: OCR-Dateien, siehe oben).
 - Die App sucht **beim Öffnen/Zurückkehren** (visibilitychange), bei wiederhergestellter Internetverbindung und **stündlich**
   nach einer neuen Version (`sw.js` wird ohne Cache abgefragt).
 - Gibt es eine neue Version, wird sie sofort aktiviert (`skipWaiting` + `clientsClaim`), alte Caches werden gelöscht
@@ -135,9 +175,10 @@ Wiederherstellen geht über «Backup wiederherstellen» (ersetzt alle aktuellen 
 haushalt-backup-2026-12-06.zip
 ├── data.json        { app: "haushalt", schemaVersion, exportedAt, appVersion,
 │                      tables: { shoppingItems, frequentItems, entries, photos (Metadaten) } }
+│                      (entries[].ocrText ist optional – ältere Backups ohne dieses Feld funktionieren weiterhin)
 └── images/<id>.jpg  Fotos
 ```
 
 ## Datenschutz
 
-Keine Analytics, keine Cookies, keine externen Requests. Fotos und Daten verlassen das Gerät nur, wenn du selbst ein Backup teilst.
+Keine Analytics, keine Cookies, keine externen Requests. Auch die Texterkennung läuft lokal; ihre Dateien kommen von der App-Adresse selbst. Fotos und Daten verlassen das Gerät nur, wenn du selbst ein Backup teilst.

@@ -7,6 +7,9 @@ import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+const tesseractVersion = (
+  JSON.parse(readFileSync(new URL('./node_modules/tesseract.js/package.json', import.meta.url), 'utf8')) as { version: string }
+).version
 
 function gitSha(): string {
   if (process.env.GITHUB_SHA) return process.env.GITHUB_SHA.slice(0, 7)
@@ -27,6 +30,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __GIT_SHA__: JSON.stringify(gitSha()),
+    __TESSERACT_VERSION__: JSON.stringify(tesseractVersion),
   },
   plugins: [
     react(),
@@ -59,6 +63,21 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // OCR-Dateien (Worker, WASM-Core, Sprachdaten ~6 MB) NICHT beim Installieren laden,
+        // sondern erst bei der ersten Texterkennung (runtimeCaching unten) → danach offline verfügbar
+        globIgnores: ['ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: new RegExp(`^[^?#]*${base.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}ocr/`),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'ocr-assets',
+              // Pfade sind versioniert (tesseract-<version>/) → alte Versionen fallen per LRU raus
+              expiration: { maxEntries: 12, purgeOnQuotaError: false },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true,

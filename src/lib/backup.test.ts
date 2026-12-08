@@ -54,6 +54,31 @@ describe('Backup', () => {
     expect(await dst.shoppingItems.where('key').equals('wird überschrieben').count()).toBe(0)
   })
 
+  it('OCR-Text wird mitgesichert; alte Backups ohne ocrText bleiben gültig', async () => {
+    const src = freshDB()
+    await seed(src)
+    await src.entries.add({
+      id: 'e2', titel: 'Migros', typ: 'quittung', betrag: 9.41, startDatum: '2026-12-04', ablaufDatum: null,
+      notizen: '', createdAt: 5, updatedAt: 5, photoIds: [], ocrText: 'MIGROS\nTOTAL CHF 9.41',
+    })
+    const bytes = await serializeBackup(await collectBackup(src))
+    const dst = freshDB()
+    await restoreBackup(dst, await deserializeBackup(bytes))
+    expect((await dst.entries.get('e2'))!.ocrText).toBe('MIGROS\nTOTAL CHF 9.41')
+    expect((await dst.entries.get('e1'))!.ocrText).toBeUndefined()
+
+    // Backup im alten Format (Einträge ohne ocrText-Feld)
+    const zip = await JSZip.loadAsync(bytes)
+    const json = JSON.parse(await zip.file('data.json')!.async('string'))
+    for (const e of json.tables.entries) delete e.ocrText
+    zip.file('data.json', JSON.stringify(json))
+    const old = await deserializeBackup(await zip.generateAsync({ type: 'uint8array' }))
+    expect(old.json.tables.entries.every((e) => e.ocrText === undefined)).toBe(true)
+    const dst2 = freshDB()
+    await restoreBackup(dst2, old)
+    expect(await dst2.entries.count()).toBe(2)
+  })
+
   it('lehnt Nicht-ZIP ab', async () => {
     await expect(deserializeBackup(new Uint8Array([1, 2, 3]))).rejects.toBeInstanceOf(BackupError)
   })

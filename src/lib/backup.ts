@@ -136,6 +136,8 @@ export async function deserializeBackup(input: Blob | ArrayBuffer | Uint8Array):
   for (const e of tables.entries) {
     e.photoIds = Array.isArray(e.photoIds) ? e.photoIds : []
     e.notizen ??= ''
+    // ocrText ist optional (ältere Backups haben ihn nicht)
+    if (e.ocrText != null && typeof e.ocrText !== 'string') delete e.ocrText
   }
   return { json: json as unknown as BackupJson, photos }
 }

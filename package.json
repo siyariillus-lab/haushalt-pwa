@@ -5,10 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "node scripts/ocr-assets.mjs",
     "build": "tsc -b && vite build",
+    "prebuild": "node scripts/ocr-assets.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "icons": "node scripts/gen-icons.mjs",
+    "ocr-assets": "node scripts/ocr-assets.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
@@ -18,7 +21,8 @@
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-zoom-pan-pinch": "^4.4.0"
+    "react-zoom-pan-pinch": "^4.4.0",
+    "tesseract.js": "^7.0.0"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

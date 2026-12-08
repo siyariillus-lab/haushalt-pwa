@@ -155,10 +155,13 @@ export function Section({ title, right, children }: { title: string; right?: Rea
   )
 }
 
-export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+export function Field({ label, children, hint, badge }: { label: string; children: ReactNode; hint?: string; badge?: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium text-muted">{label}</span>
+      <span className="mb-1.5 flex items-center gap-2 text-sm font-medium text-muted">
+        {label}
+        {badge}
+      </span>
       {children}
       {hint && <span className="mt-1 block text-xs text-muted">{hint}</span>}
     </label>

@@ -35,7 +35,7 @@ export function EntriesTab() {
     if (filter === 'faellig') list = list.filter((e) => isDueSoon(e.ablaufDatum, today))
     else if (filter === 'ueberfaellig') list = list.filter((e) => isRecentlyOverdue(e.ablaufDatum, today))
     else if (filter !== 'alle') list = list.filter((e) => e.typ === filter)
-    if (q) list = list.filter((e) => `${e.titel}\n${e.notizen}`.toLocaleLowerCase('de-CH').includes(q))
+    if (q) list = list.filter((e) => `${e.titel}\n${e.notizen}\n${e.ocrText ?? ''}`.toLocaleLowerCase('de-CH').includes(q))
     return sortEntries(list, today)
   }, [entries, query, filter, today])
 
@@ -89,7 +89,7 @@ export function EntriesTab() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Suchen in Titel und Notizen"
+            placeholder="Suchen in Titel, Notizen, Belegtext"
             aria-label="Suchen"
             className={`${inputCls} pr-14 pl-12 [&::-webkit-search-cancel-button]:hidden`}
           />

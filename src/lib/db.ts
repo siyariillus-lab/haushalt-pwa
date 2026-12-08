@@ -35,6 +35,8 @@ export interface Entry {
   createdAt: number
   updatedAt: number
   photoIds: string[]
+  /** Roher OCR-Text der Texterkennung (nicht indexiert; wird bei der Suche berücksichtigt) */
+  ocrText?: string
 }
 
 export interface Photo {
