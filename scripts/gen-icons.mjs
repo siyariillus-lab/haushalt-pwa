@@ -10,19 +10,19 @@ function svg({ rounded, pad }) {
   const inner = s - pad * 2
   const k = inner / 512
   const bg = rounded
-    ? `<rect width="${s}" height="${s}" rx="112" fill="#0b0f14"/>`
-    : `<rect width="${s}" height="${s}" fill="#0b0f14"/>`
+    ? `<rect width="${s}" height="${s}" rx="112" fill="#110d1a"/>`
+    : `<rect width="${s}" height="${s}" fill="#110d1a"/>`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#34d399"/>
-      <stop offset="1" stop-color="#0ea5e9"/>
+      <stop offset="0" stop-color="#c084fc"/>
+      <stop offset="1" stop-color="#ec4899"/>
     </linearGradient>
   </defs>
   ${bg}
   <g transform="translate(${pad} ${pad}) scale(${k})">
     <path d="M256 70 L452 236 a22 22 0 0 1 -14 39 H412 V418 a24 24 0 0 1 -24 24 H124 a24 24 0 0 1 -24 -24 V275 H74 a22 22 0 0 1 -14 -39 Z" fill="url(#g)"/>
-    <path d="M178 300 L236 356 L340 246" fill="none" stroke="#0b0f14" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M178 300 L236 356 L340 246" fill="none" stroke="#110d1a" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>`
 }
