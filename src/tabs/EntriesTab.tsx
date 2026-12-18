@@ -148,7 +148,7 @@ export function EntriesTab() {
       <button
         aria-label="Neuer Eintrag"
         onClick={() => setCreating(true)}
-        className="fixed right-4 z-30 grid size-16 place-items-center rounded-2xl bg-accent text-bg shadow-xl shadow-black/50 active:scale-95 active:bg-accent-strong"
+        className="fixed right-4 z-30 grid size-16 place-items-center rounded-full bg-accent text-bg shadow-xl shadow-black/50 active:scale-95 active:bg-accent-strong"
         style={{ bottom: 'calc(var(--sab) + 84px)', right: 'calc(var(--sar) + 16px)' }}
       >
         <Plus className="size-8" strokeWidth={2.5} />

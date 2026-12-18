@@ -293,7 +293,7 @@ function Btn({
     <button
       onClick={onClick}
       disabled={busy || disabled}
-      className={`flex min-h-14 items-center justify-center gap-2 rounded-2xl px-4 font-semibold disabled:opacity-50 ${cls}`}
+      className={`flex min-h-14 items-center justify-center gap-2 rounded-full px-5 font-semibold disabled:opacity-50 ${cls}`}
     >
       <span className="flex-none">{busy ? <Loader2 className="size-5 animate-spin" /> : icon}</span>
       {children}

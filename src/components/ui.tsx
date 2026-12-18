@@ -55,7 +55,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
               <span className="flex-1 py-3 text-[15px] leading-snug">{toast.message}</span>
               {toast.onAction && (
                 <button
-                  className="-mr-2 min-h-12 rounded-xl px-3 font-semibold text-accent active:bg-white/10"
+                  className="-mr-2 min-h-12 rounded-full px-4 font-semibold text-accent active:bg-white/10"
                   onClick={() => {
                     toast.onAction?.()
                     setToast(null)
@@ -78,12 +78,12 @@ export function UIProvider({ children }: { children: ReactNode }) {
               <h2 className="text-lg font-semibold">{confirm.title}</h2>
               {confirm.message && <p className="mt-2 text-[15px] leading-relaxed text-muted">{confirm.message}</p>}
               <div className="mt-5 grid grid-cols-2 gap-3">
-                <button className="min-h-14 rounded-2xl bg-surface-2 font-medium active:bg-line" onClick={() => answer(false)}>
+                <button className="min-h-14 rounded-full bg-surface-2 font-medium active:bg-line" onClick={() => answer(false)}>
                   {confirm.cancelLabel ?? 'Abbrechen'}
                 </button>
                 <button
                   autoFocus
-                  className={`min-h-14 rounded-2xl font-semibold ${confirm.danger ? 'bg-red-600 text-white active:bg-red-700' : 'bg-accent text-bg active:bg-accent-strong'}`}
+                  className={`min-h-14 rounded-full font-semibold ${confirm.danger ? 'bg-red-600 text-white active:bg-red-700' : 'bg-accent text-bg active:bg-accent-strong'}`}
                   onClick={() => answer(true)}
                 >
                   {confirm.confirmLabel ?? 'OK'}
@@ -128,7 +128,7 @@ export function Sheet({
     <div className="anim-slide-up fixed inset-0 flex flex-col bg-bg px-safe" style={{ zIndex: z }} role="dialog" aria-modal="true" aria-label={title}>
       <header className="pt-safe flex-none border-b border-line bg-bg/95">
         <div className="flex h-16 items-center gap-1 px-2">
-          <button aria-label="Schliessen" className="grid size-14 place-items-center rounded-2xl active:bg-white/10" onClick={onClose}>
+          <button aria-label="Schliessen" className="grid size-14 place-items-center rounded-full active:bg-white/10" onClick={onClose}>
             <X className="size-7" />
           </button>
           <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">{title}</h1>
@@ -169,4 +169,4 @@ export function Field({ label, children, hint, badge }: { label: string; childre
 }
 
 export const inputCls =
-  'block min-h-14 w-full rounded-2xl border border-line bg-surface px-4 text-base text-white placeholder:text-muted/70 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30'
+  'block min-h-14 w-full rounded-full border border-line bg-surface px-5 text-base text-white placeholder:text-muted/70 outline-none focus:border-accent focus:ring-2 focus:ring-accent/30'

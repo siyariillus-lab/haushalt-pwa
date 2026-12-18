@@ -47,7 +47,7 @@ export function EntryDetail({ id, onClose }: { id: string; onClose: () => void }
         title={entry?.titel ?? ''}
         headerRight={
           entry && (
-            <button aria-label="Bearbeiten" className="grid size-14 place-items-center rounded-2xl active:bg-white/10" onClick={() => setEditing(true)}>
+            <button aria-label="Bearbeiten" className="grid size-14 place-items-center rounded-full active:bg-white/10" onClick={() => setEditing(true)}>
               <Pencil className="size-6" />
             </button>
           )
@@ -57,14 +57,14 @@ export function EntryDetail({ id, onClose }: { id: string; onClose: () => void }
             <div className="grid grid-cols-[1fr_auto] gap-3">
               <button
                 onClick={() => setEditing(true)}
-                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-accent font-semibold text-bg active:bg-accent-strong"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent font-semibold text-bg active:bg-accent-strong"
               >
                 <Pencil className="size-5" /> Bearbeiten
               </button>
               <button
                 onClick={remove}
                 aria-label="Löschen"
-                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-red-600/15 px-5 font-semibold text-red-300 active:bg-red-600/30"
+                className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-red-600/15 px-5 font-semibold text-red-300 active:bg-red-600/30"
               >
                 <Trash2 className="size-5" /> Löschen
               </button>

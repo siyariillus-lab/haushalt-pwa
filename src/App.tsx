@@ -32,7 +32,7 @@ export default function App() {
             <button
               aria-label="Einstellungen"
               onClick={() => setSettingsOpen(true)}
-              className="grid size-14 place-items-center rounded-2xl text-muted active:bg-white/10 active:text-white"
+              className="grid size-14 place-items-center rounded-full text-muted active:bg-white/10 active:text-white"
             >
               <Settings className="size-7" />
             </button>

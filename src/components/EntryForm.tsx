@@ -247,7 +247,7 @@ export function EntryForm({ entry, onClose, onSaved }: { entry: Entry | null; on
         <button
           onClick={save}
           disabled={saving || busy > 0}
-          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-accent text-[17px] font-semibold text-bg active:bg-accent-strong disabled:opacity-60"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent text-[17px] font-semibold text-bg active:bg-accent-strong disabled:opacity-60"
         >
           {(saving || busy > 0) && <Loader2 className="size-5 animate-spin" />}
           {busy > 0 ? 'Foto wird verarbeitet…' : 'Speichern'}
@@ -290,7 +290,7 @@ export function EntryForm({ entry, onClose, onSaved }: { entry: Entry | null; on
                     setTyp(t)
                     userEdit('typ')
                   }}
-                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border text-sm font-semibold ${
+                  className={`flex min-h-16 flex-col items-center justify-center gap-1 rounded-3xl border text-sm font-semibold ${
                     sel ? 'border-accent bg-accent/15 text-accent' : 'border-line bg-surface text-muted active:bg-surface-2'
                   }`}
                 >
@@ -366,7 +366,7 @@ export function EntryForm({ entry, onClose, onSaved }: { entry: Entry | null; on
             onChange={(e) => setNotizen(e.target.value)}
             rows={3}
             placeholder="Laden, Seriennummer, Kundennummer…"
-            className={`${inputCls} py-3`}
+            className={`${inputCls} !rounded-3xl py-3`}
           />
         </Field>
 
@@ -383,14 +383,14 @@ export function EntryForm({ entry, onClose, onSaved }: { entry: Entry | null; on
             <button
               type="button"
               onClick={() => cameraRef.current?.click()}
-              className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-surface font-medium active:bg-surface-2"
+              className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-line bg-surface font-medium active:bg-surface-2"
             >
               <Camera className="size-6 text-accent" /> Kamera
             </button>
             <button
               type="button"
               onClick={() => galleryRef.current?.click()}
-              className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-line bg-surface font-medium active:bg-surface-2"
+              className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-line bg-surface font-medium active:bg-surface-2"
             >
               <ImagePlus className="size-6 text-accent" /> Galerie
             </button>
@@ -423,7 +423,7 @@ export function EntryForm({ entry, onClose, onSaved }: { entry: Entry | null; on
             <button
               type="button"
               onClick={manualOcr}
-              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-surface font-medium active:bg-surface-2"
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface font-medium active:bg-surface-2"
             >
               <ScanText className="size-5 text-accent" />
               {ocrText || (autoOcr && ocrSource.current) ? 'Text erneut erkennen' : 'Text erkennen'}
@@ -473,7 +473,7 @@ function OcrProgressBar({ state, onCancel }: { state: OcrState; onCancel: () => 
           {label}
           {pct != null && <span className="ml-1 text-muted">{pct} %</span>}
         </span>
-        <button type="button" onClick={onCancel} className="flex min-h-10 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-muted active:bg-surface-2">
+        <button type="button" onClick={onCancel} className="flex min-h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold text-muted active:bg-surface-2">
           <X className="size-4" /> Abbrechen
         </button>
       </div>

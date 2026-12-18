@@ -121,10 +121,10 @@ export function ShoppingTab() {
           />
           <button
             type="submit"
-            className="flex min-h-14 flex-none items-center gap-1.5 rounded-2xl bg-accent px-4 font-semibold text-bg active:bg-accent-strong"
+            aria-label="Hinzufügen"
+            className="grid size-14 flex-none place-items-center rounded-full bg-accent text-bg shadow-lg shadow-black/40 active:scale-95 active:bg-accent-strong"
           >
-            <Plus className="size-6" strokeWidth={2.5} />
-            <span>Hinzufügen</span>
+            <Plus className="size-7" strokeWidth={2.5} />
           </button>
         </form>
         {suggestions.length > 0 && (
@@ -170,7 +170,7 @@ export function ShoppingTab() {
           <button
             onClick={toggleFreq}
             aria-expanded={freqOpen}
-            className="flex min-h-12 w-full items-center justify-between rounded-xl px-1 active:bg-white/5"
+            className="flex min-h-12 w-full items-center justify-between rounded-full px-1 active:bg-white/5"
           >
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Oft gekauft ({freqSorted.length})</h2>
             <ChevronDown className={`size-6 text-muted transition-transform ${freqOpen ? 'rotate-180' : ''}`} />
@@ -225,7 +225,7 @@ export function ShoppingTab() {
           right={
             <button
               onClick={removeDone}
-              className="flex min-h-12 items-center gap-2 rounded-xl px-3 text-[15px] font-medium text-red-300 active:bg-red-500/10"
+              className="flex min-h-12 items-center gap-2 rounded-full px-4 text-[15px] font-medium text-red-300 active:bg-red-500/10"
             >
               <Trash2 className="size-5" /> Erledigte löschen
             </button>
@@ -249,12 +249,12 @@ function ItemRow({ item, starred, onStar, onToggle, onDelete }: { item: Shopping
   const done = item.done === 1
 
   return (
-    <li className="relative overflow-hidden rounded-2xl">
+    <li className="relative overflow-hidden rounded-full">
       <div className={`absolute inset-0 flex items-center bg-red-600/90 px-5 ${dx < 0 ? 'justify-end' : 'justify-start'}`} aria-hidden>
         <Trash2 className="size-6 text-white" />
       </div>
       <div
-        className={`relative flex min-h-14 items-stretch border ${done ? 'border-transparent bg-surface/60' : 'border-line bg-surface'} rounded-2xl`}
+        className={`relative flex min-h-14 items-stretch border ${done ? 'border-transparent bg-surface/60' : 'border-line bg-surface'} rounded-full`}
         style={{
           transform: `translateX(${dx}px)`,
           transition: start.current?.swiping ? 'none' : 'transform 180ms ease-out',
@@ -301,13 +301,13 @@ function ItemRow({ item, starred, onStar, onToggle, onDelete }: { item: Shopping
       >
         <button
           onClick={() => !suppressClick.current && onToggle()}
-          className="flex min-w-0 flex-1 items-center gap-3 rounded-l-2xl py-3 pl-4 text-left active:bg-white/5"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-l-full py-3 pl-4 text-left active:bg-white/5"
           aria-label={`${item.name}${item.menge ? `, ${item.menge}` : ''} – ${done ? 'wieder aktiv setzen' : 'abhaken und entfernen'}`}
         >
           {done ? <CircleCheck className="size-7 flex-none text-accent/70" /> : <Circle className="size-7 flex-none text-muted" />}
           <span className={`min-w-0 flex-1 text-[17px] leading-snug break-words ${done ? 'text-muted line-through' : ''}`}>{item.name}</span>
           {item.menge && (
-            <span className={`flex-none rounded-lg px-2 py-0.5 text-sm font-medium ${done ? 'text-muted' : 'bg-surface-2 text-accent'}`}>{item.menge}</span>
+            <span className={`flex-none rounded-full px-2.5 py-0.5 text-sm font-medium ${done ? 'text-muted' : 'bg-surface-2 text-accent'}`}>{item.menge}</span>
           )}
         </button>
         <button
@@ -321,7 +321,7 @@ function ItemRow({ item, starred, onStar, onToggle, onDelete }: { item: Shopping
         <button
           aria-label={`${item.name} löschen`}
           onClick={onDelete}
-          className="grid w-14 flex-none place-items-center rounded-r-2xl text-muted active:bg-red-500/20 active:text-red-300"
+          className="grid w-14 flex-none place-items-center rounded-r-full pr-1 text-muted active:bg-red-500/20 active:text-red-300"
         >
           <X className="size-5" />
         </button>
